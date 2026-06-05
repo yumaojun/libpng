@@ -26,6 +26,10 @@ set(PNGLIB_VERSION ${PNGLIB_MAJOR}.${PNGLIB_MINOR}.${PNGLIB_REVISION})
 set(PNGLIB_ABI_VERSION ${PNGLIB_MAJOR}${PNGLIB_MINOR})
 set(PNGLIB_SHARED_VERSION ${PNGLIB_ABI_VERSION}.${PNGLIB_REVISION}.${PNGLIB_SUBREVISION})
 
+# Add on 2026/2/28 HAVE_PNG
+set(PNG_FOUND 1 PARENT_SCOPE)
+set(PNG_VERSION_STRING "${PNGLIB_VERSION}" PARENT_SCOPE)
+
 project(libpng
         VERSION ${PNGLIB_VERSION}
         LANGUAGES C ASM)
@@ -56,15 +60,15 @@ set(DFA_XTRA ""
 
 # Allow the users to switch on/off various library build types.
 option(PNG_SHARED "Build libpng as a shared library" ON)
-option(PNG_STATIC "Build libpng as a static library" ON)
+option(PNG_STATIC "Build libpng as a static library" OFF)
 if(APPLE)
-  option(PNG_FRAMEWORK "Build libpng as a framework bundle" ON)
+  option(PNG_FRAMEWORK "Build libpng as a framework bundle" OFF)
 endif()
 
 # Allow the users to switch on/off the auxiliary build and test artifacts.
 # These artifacts are NOT part of libpng proper, and are subject to change
 # at any time.
-option(PNG_TESTS "Build the libpng tests" ON)
+option(PNG_TESTS "Build the libpng tests" OFF)
 
 # Same as above, but for the third-party tools.
 # Although these tools are targetted at development environments only,
@@ -109,7 +113,7 @@ message(STATUS "Building for target architecture: ${PNG_TARGET_ARCHITECTURE}")
 # This option is deprecated, and no longer needed with CMake 3.12 and newer.
 # Under the CMake policy CMP0074, if zlib is being built alongside libpng as a
 # subproject, its location can be passed on to CMake via the ZLIB_ROOT variable.
-option(PNG_BUILD_ZLIB "Custom zlib location, else find_package is used" OFF)
+option(PNG_BUILD_ZLIB "Custom zlib location, else find_package is used" ON)
 if(NOT PNG_BUILD_ZLIB)
   find_package(ZLIB REQUIRED)
 elseif(POLICY CMP0074)
@@ -718,6 +722,10 @@ if(PNG_SHARED)
   target_include_directories(png_shared SYSTEM
                              INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/libpng${PNGLIB_ABI_VERSION}>)
   target_link_libraries(png_shared PUBLIC ZLIB::ZLIB ${M_LIBRARY})
+
+  # Alias name
+  add_library(PNG::PNG ALIAS png_shared)
+
 endif()
 
 if(PNG_STATIC)
